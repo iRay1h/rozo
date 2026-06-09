@@ -1,236 +1,227 @@
-import React, { useState } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  Pressable,
-  StyleSheet,
-  SafeAreaView,
-  Alert,
-} from "react-native";
+import { useState } from "react";
 
 export default function App() {
-  
+  const [numberOne, setNumberOne] = useState("");
+  const [numberTwo, setNumberTwo] = useState("");
+  const [result, setResult] = useState("0");
+  const [operation, setOperation] = useState("");
+
+  function getNumbers() {
+    const a = parseFloat(numberOne);
+    const b = parseFloat(numberTwo);
+    return { a, b, valid: !isNaN(a) && !isNaN(b) };
+  }
+
+  function add() {
+    const { a, b, valid } = getNumbers();
+    if (!valid) return alert("Ingresa dos números válidos");
+    setOperation(`${a} + ${b} =`);
+    setResult(String(a + b));
+  }
+
+  function subtract() {
+    const { a, b, valid } = getNumbers();
+    if (!valid) return alert("Ingresa dos números válidos");
+    setOperation(`${a} - ${b} =`);
+    setResult(String(a - b));
+  }
+
+  function multiply() {
+    const { a, b, valid } = getNumbers();
+    if (!valid) return alert("Ingresa dos números válidos");
+    setOperation(`${a} × ${b} =`);
+    setResult(String(a * b));
+  }
+
+  function divide() {
+    const { a, b, valid } = getNumbers();
+    if (!valid) return alert("Ingresa dos números válidos");
+    if (b === 0) return alert("No se puede dividir entre cero");
+    setOperation(`${a} ÷ ${b} =`);
+    setResult(String(a / b));
+  }
+
+  function clearCalculator() {
+    setNumberOne("");
+    setNumberTwo("");
+    setResult("0");
+    setOperation("");
+  }
+
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.background}>
-        <View style={styles.phone}>
-          <View style={styles.speaker} />
+    <div style={s.safeArea}>
+      <div style={s.background}>
+        <div style={s.phone}>
+          <div style={s.speaker} />
 
-          <Text style={styles.title}>Mini Calculadora</Text>
-          <Text style={styles.subtitle}>React Native + Expo</Text>
+          <p style={s.title}>Mini Calculadora</p>
+          <p style={s.subtitle}>React + Web</p>
 
-          <View style={styles.screen}>
-            <Text style={styles.operationText}>
-              {operation || "Resultado"}
-            </Text>
+          <div style={s.screen}>
+            <p style={s.operationText}>{operation || "Resultado"}</p>
+            <p style={s.resultText}>{result}</p>
+          </div>
 
-            <Text style={styles.resultText}>{result}</Text>
-          </View>
-
-          <View style={styles.inputsContainer}>
-            <TextInput
-              style={styles.input}
+          <div style={s.inputsContainer}>
+            <input
+              style={s.input}
               placeholder="Número 1"
-              placeholderTextColor="#94a3b8"
               value={numberOne}
-             
-              keyboardType="numeric"
+              onChange={(e) => setNumberOne(e.target.value)}
+              type="number"
             />
-
-            <TextInput
-              style={styles.input}
+            <input
+              style={s.input}
               placeholder="Número 2"
-              placeholderTextColor="#94a3b8"
               value={numberTwo}
-              
-              keyboardType="numeric"
+              onChange={(e) => setNumberTwo(e.target.value)}
+              type="number"
             />
-          </View>
+          </div>
 
-          <View style={styles.buttonsGrid}>
-            <Pressable
-              
-              style={({ pressed }) => [
-                styles.button,
-                styles.operatorButton,
-                pressed && styles.buttonPressed,
-              ]}
-            >
-              <Text style={styles.buttonText}>+</Text>
-            </Pressable>
+          <div style={s.buttonsGrid}>
+            <button style={s.button} onClick={add}>+</button>
+            <button style={s.button} onClick={subtract}>-</button>
+            <button style={s.button} onClick={multiply}>×</button>
+            <button style={s.button} onClick={divide}>÷</button>
+          </div>
 
-            <Pressable
-              onPress={subtract}
-              style={({ pressed }) => [
-                styles.button,
-                styles.operatorButton,
-                pressed && styles.buttonPressed,
-              ]}
-            >
-              <Text style={styles.buttonText}>-</Text>
-            </Pressable>
+          <button style={s.clearButton} onClick={clearCalculator}>
+            Limpiar
+          </button>
 
-            <Pressable
-              onPress={multiply}
-              style={({ pressed }) => [
-                styles.button,
-                styles.operatorButton,
-                pressed && styles.buttonPressed,
-              ]}
-            >
-              <Text style={styles.buttonText}>×</Text>
-            </Pressable>
-
-            <Pressable
-              onPress={divide}
-              style={({ pressed }) => [
-                styles.button,
-                styles.operatorButton,
-                pressed && styles.buttonPressed,
-              ]}
-            >
-              <Text style={styles.buttonText}>÷</Text>
-            </Pressable>
-          </View>
-
-          <Pressable
-            onPress={clearCalculator}
-            style={({ pressed }) => [
-              styles.clearButton,
-              pressed && styles.buttonPressed,
-            ]}
-          >
-            <Text style={styles.clearButtonText}>Limpiar</Text>
-          </Pressable>
-
-          <Text style={styles.helpText}>
+          <p style={s.helpText}>
             Escribe dos números y selecciona una operación
-          </Text>
-        </View>
-      </View>
-    </SafeAreaView>
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }
 
-const styles = StyleSheet.create({
+const s = {
   safeArea: {
-    flex: 1,
+    height: "100vh",
+    width: "100vw",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
     backgroundColor: "#020617",
+    fontFamily: "system-ui, sans-serif",
   },
+
   background: {
-    flex: 1,
-    backgroundColor: "#020617",
+    width: "100%",
+    height: "100%",
+    display: "flex",
     justifyContent: "center",
     alignItems: "center",
     padding: 20,
   },
+
   phone: {
     width: "100%",
     maxWidth: 380,
-    minHeight: 680,
     backgroundColor: "#0f172a",
     borderRadius: 42,
     padding: 22,
-    borderWidth: 8,
-    borderColor: "#1e293b",
-    shadowColor: "#000",
-    shadowOpacity: 0.4,
-    shadowRadius: 20,
-    elevation: 10,
+    border: "8px solid #1e293b",
+    boxShadow: "0 0 40px rgba(0,0,0,0.5)",
   },
+
   speaker: {
     width: 90,
     height: 8,
     backgroundColor: "#334155",
     borderRadius: 20,
-    alignSelf: "center",
-    marginBottom: 28,
+    margin: "0 auto 28px auto",
   },
+
   title: {
     color: "white",
-    fontSize: 30,
+    fontSize: 28,
     fontWeight: "bold",
     textAlign: "center",
+    margin: "0 0 6px 0",
   },
+
   subtitle: {
     color: "#94a3b8",
     textAlign: "center",
-    marginTop: 6,
-    marginBottom: 22,
+    margin: "0 0 22px 0",
   },
+
   screen: {
     backgroundColor: "#020617",
     borderRadius: 24,
     padding: 22,
     marginBottom: 22,
-    borderWidth: 1,
-    borderColor: "#334155",
+    border: "1px solid #334155",
   },
+
   operationText: {
     color: "#38bdf8",
     fontSize: 16,
     marginBottom: 10,
   },
+
   resultText: {
     color: "white",
     fontSize: 42,
     fontWeight: "bold",
     textAlign: "right",
   },
+
   inputsContainer: {
+    display: "flex",
+    flexDirection: "column",
     gap: 14,
     marginBottom: 22,
   },
+
   input: {
     backgroundColor: "white",
     color: "#0f172a",
-    fontSize: 20,
-    borderRadius: 18,
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-    fontWeight: "600",
-  },
-  buttonsGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 14,
-    marginBottom: 18,
-  },
-  button: {
-    width: "47%",
-    height: 78,
-    borderRadius: 24,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  operatorButton: {
-    backgroundColor: "#2563eb",
-  },
-  buttonPressed: {
-    opacity: 0.7,
-    transform: [{ scale: 0.95 }],
-  },
-  buttonText: {
-    color: "white",
-    fontSize: 36,
-    fontWeight: "bold",
-  },
-  clearButton: {
-    backgroundColor: "#ef4444",
-    paddingVertical: 16,
-    borderRadius: 20,
-    alignItems: "center",
-    marginBottom: 18,
-  },
-  clearButtonText: {
-    color: "white",
     fontSize: 18,
-    fontWeight: "bold",
+    borderRadius: 14,
+    padding: "12px 16px",
+    border: "none",
   },
+
+  buttonsGrid: {
+    display: "grid",
+    gridTemplateColumns: "1fr 1fr",
+    gap: 12,
+    marginBottom: 18,
+  },
+
+  button: {
+    height: 70,
+    borderRadius: 16,
+    backgroundColor: "#2563eb",
+    color: "white",
+    fontSize: 28,
+    fontWeight: "bold",
+    border: "none",
+    cursor: "pointer",
+  },
+
+  clearButton: {
+    width: "100%",
+    backgroundColor: "#ef4444",
+    color: "white",
+    padding: "14px 0",
+    borderRadius: 16,
+    border: "none",
+    fontWeight: "bold",
+    cursor: "pointer",
+    marginBottom: 14,
+  },
+
   helpText: {
     color: "#94a3b8",
     textAlign: "center",
-    fontSize: 14,
+    fontSize: 13,
+    margin: 0,
   },
-});
+};
