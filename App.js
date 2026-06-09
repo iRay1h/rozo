@@ -1,121 +1,131 @@
-import React, { useState } from "react";
-import {
-  View,
-  Text,
-  Pressable,
-  FlatList,
-  StyleSheet,
-  SafeAreaView,
-} from "react-native";
+import { useState } from "react";
+
+const initialPlayers = [
+  { id: "1", name: "Messi", likes: 0, dislikes: 0 },
+  { id: "2", name: "Ronaldo", likes: 0, dislikes: 0 },
+  { id: "3", name: "Luis Díaz", likes: 0, dislikes: 0 },
+  { id: "4", name: "Neymar", likes: 0, dislikes: 0 },
+  { id: "5", name: "Mbappé", likes: 0, dislikes: 0 },
+  { id: "6", name: "Vinicius", likes: 0, dislikes: 0 },
+  { id: "7", name: "Yamine Lamal", likes: 0, dislikes: 0 },
+  { id: "8", name: "Valverde", likes: 0, dislikes: 0 },
+  { id: "9", name: "Harry Kane", likes: 0, dislikes: 0 },
+  { id: "10", name: "Rodallega", likes: 0, dislikes: 0 },
+  { id: "11", name: "James Rodríguez", likes: 0, dislikes: 0 },
+  { id: "12", name: "Haaland", likes: 0, dislikes: 0 },
+];
 
 export default function App() {
-  const [players, setPlayers] = useState([
-    { id: "1", name: "Messi", likes: 0, dislikes: 0 },
-    { id: "2", name: "Ronaldo", likes: 0, dislikes: 0 },
-    { id: "3", name: "Luis Díaz", likes: 0, dislikes: 0 },
-    { id: "4", name: "Neymar", likes: 0, dislikes: 0 },
-    { id: "5", name: "Mbappé", likes: 0, dislikes: 0 },
-    { id: "6", name: "Vinicius", likes: 0, dislikes: 0 },
-    { id: "7", name: "Yamine Lamal", likes: 0, dislikes: 0 },
-    { id: "8", name: "Valverde", likes: 0, dislikes: 0 },
-    { id: "9", name: "Harry Kane", likes: 0, dislikes: 0 },
-    { id: "10", name: "Rodallega", likes: 0, dislikes: 0 },
-    { id: "11", name: "James Rodríguez", likes: 0, dislikes: 0 },
-    { id: "12", name: "Haaland", likes: 0, dislikes: 0 },
-  ]);
+  const [players, setPlayers] = useState(initialPlayers);
+  const [pressed, setPressed] = useState({});
 
-   function renderPlayer({ item }) {
-    return (
-      <View style={styles.card}>
-        <View style={styles.playerInfo}>
-          <Text style={styles.playerEmoji}>⚽</Text>
-          <View>
-            <Text style={styles.playerName}>{item.name}</Text>
-            <Text style={styles.playerVotes}>
-              👍 {item.likes} likes | 👎 {item.dislikes} dislikes
-            </Text>
-          </View>
-        </View>
+  const totalLikes = players.reduce((sum, p) => sum + p.likes, 0);
+  const totalDislikes = players.reduce((sum, p) => sum + p.dislikes, 0);
+  const totalVotes = totalLikes + totalDislikes;
 
-        <View style={styles.buttonsContainer}>
-          <Pressable
-            onPress={() => giveLike(item.id)}
-            style={({ pressed }) => [
-              styles.button,
-              styles.likeButton,
-              pressed && styles.buttonPressed,
-            ]}
-          >
-            <Text style={styles.buttonText}>Like</Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => giveDislike(item.id)}
-            style={({ pressed }) => [
-              styles.button,
-              styles.dislikeButton,
-              pressed && styles.buttonPressed,
-            ]}
-          >
-            <Text style={styles.buttonText}>Dislike</Text>
-          </Pressable>
-        </View>
-      </View>
+  function giveLike(id) {
+    setPlayers((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, likes: p.likes + 1 } : p))
     );
   }
 
+  function giveDislike(id) {
+    setPlayers((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, dislikes: p.dislikes + 1 } : p))
+    );
+  }
+
+  function handlePress(key) {
+    setPressed((prev) => ({ ...prev, [key]: true }));
+    setTimeout(() => setPressed((prev) => ({ ...prev, [key]: false })), 150);
+  }
+
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.outerContainer}>
-        <View style={styles.phoneFrame}>
-          <View style={styles.phoneTop} />
-          <View style={styles.phoneScreen}>
-            <Text style={styles.title}>El mejor jugador del mundo</Text>
-            <Text style={styles.subtitle}>Vota por tus favoritos</Text>
+    <div style={s.safeArea}>
+      <div style={s.outerContainer}>
+        <div style={s.phoneFrame}>
+          <div style={s.phoneTop} />
+          <div style={s.phoneScreen}>
+            <p style={s.title}>El mejor jugador del mundo</p>
+            <p style={s.subtitle}>Vota por tus favoritos</p>
 
-            <View style={styles.counterBox}>
-              <View style={styles.counterItem}>
-                <Text style={styles.counterNumber}>{totalLikes}</Text>
-                <Text style={styles.counterLabel}>Likes</Text>
-              </View>
+            <div style={s.counterBox}>
+              <div style={s.counterItem}>
+                <span style={s.counterNumber}>{totalLikes}</span>
+                <span style={s.counterLabel}>Likes</span>
+              </div>
+              <div style={s.counterDivider} />
+              <div style={s.counterItem}>
+                <span style={s.counterNumber}>{totalDislikes}</span>
+                <span style={s.counterLabel}>Dislikes</span>
+              </div>
+              <div style={s.counterDivider} />
+              <div style={s.counterItem}>
+                <span style={s.counterNumber}>{totalVotes}</span>
+                <span style={s.counterLabel}>Votos</span>
+              </div>
+            </div>
 
-              <View style={styles.counterDivider} />
-
-              <View style={styles.counterItem}>
-                <Text style={styles.counterNumber}>{totalDislikes}</Text>
-                <Text style={styles.counterLabel}>Dislikes</Text>
-              </View>
-
-              <View style={styles.counterDivider} />
-
-              <View style={styles.counterItem}>
-                <Text style={styles.counterNumber}>{totalVotes}</Text>
-                <Text style={styles.counterLabel}>Votos</Text>
-              </View>
-            </View>
-
-            <FlatList
-              data={players}
-              keyExtractor={(item) => item.id}
-              renderItem={renderPlayer}
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={styles.listContent}
-            />
-          </View>
-          <View style={styles.homeBar} />
-        </View>
-      </View>
-    </SafeAreaView>
+            <div style={s.list}>
+              {players.map((item) => {
+                const likeKey = `like-${item.id}`;
+                const dislikeKey = `dislike-${item.id}`;
+                return (
+                  <div key={item.id} style={s.card}>
+                    <div style={s.playerInfo}>
+                      <span style={s.playerEmoji}>⚽</span>
+                      <div>
+                        <p style={s.playerName}>{item.name}</p>
+                        <p style={s.playerVotes}>
+                          👍 {item.likes} likes | 👎 {item.dislikes} dislikes
+                        </p>
+                      </div>
+                    </div>
+                    <div style={s.buttonsContainer}>
+                      <button
+                        onClick={() => { giveLike(item.id); handlePress(likeKey); }}
+                        style={{
+                          ...s.button,
+                          ...s.likeButton,
+                          ...(pressed[likeKey] ? s.buttonPressed : {}),
+                        }}
+                      >
+                        👍 Like
+                      </button>
+                      <button
+                        onClick={() => { giveDislike(item.id); handlePress(dislikeKey); }}
+                        style={{
+                          ...s.button,
+                          ...s.dislikeButton,
+                          ...(pressed[dislikeKey] ? s.buttonPressed : {}),
+                        }}
+                      >
+                        👎 Dislike
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          <div style={s.homeBar} />
+        </div>
+      </div>
+    </div>
   );
 }
 
-const styles = StyleSheet.create({
+const s = {
   safeArea: {
-    flex: 1,
+    minHeight: "100vh",
     backgroundColor: "#101827",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontFamily: "'Segoe UI', system-ui, sans-serif",
   },
   outerContainer: {
-    flex: 1,
+    display: "flex",
     alignItems: "center",
     justifyContent: "center",
     padding: 16,
@@ -126,11 +136,9 @@ const styles = StyleSheet.create({
     borderRadius: 56,
     backgroundColor: "#111827",
     padding: 14,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 22 },
-    shadowOpacity: 0.35,
-    shadowRadius: 30,
-    elevation: 18,
+    boxShadow: "0 22px 60px rgba(0,0,0,0.5)",
+    display: "flex",
+    flexDirection: "column",
   },
   phoneTop: {
     width: 120,
@@ -145,43 +153,49 @@ const styles = StyleSheet.create({
     borderRadius: 40,
     backgroundColor: "#f8fafc",
     padding: 20,
+    display: "flex",
+    flexDirection: "column",
+    overflow: "hidden",
   },
   title: {
-    fontSize: 28,
-    fontWeight: "800",
+    fontSize: 22,
+    fontWeight: 800,
     color: "#0f172a",
     textAlign: "center",
-    marginBottom: 8,
+    margin: "0 0 4px 0",
+    lineHeight: 1.2,
   },
   subtitle: {
-    fontSize: 16,
-    color: "#cbd5e1",
+    fontSize: 14,
+    color: "#94a3b8",
     textAlign: "center",
-    marginTop: 6,
-    marginBottom: 20,
+    margin: "0 0 16px 0",
   },
   counterBox: {
     backgroundColor: "#1e293b",
     borderRadius: 20,
-    padding: 18,
+    padding: "14px 18px",
+    display: "flex",
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "#334155",
+    marginBottom: 16,
+    border: "1px solid #334155",
+    flexShrink: 0,
   },
   counterItem: {
     flex: 1,
+    display: "flex",
+    flexDirection: "column",
     alignItems: "center",
   },
   counterNumber: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: "bold",
     color: "#38bdf8",
   },
   counterLabel: {
-    fontSize: 13,
+    fontSize: 12,
     color: "#cbd5e1",
     marginTop: 4,
   },
@@ -190,43 +204,56 @@ const styles = StyleSheet.create({
     height: 42,
     backgroundColor: "#475569",
   },
-  listContent: {
-    paddingBottom: 20,
+  list: {
+    overflowY: "auto",
+    flex: 1,
+    paddingBottom: 8,
   },
   card: {
     backgroundColor: "white",
     borderRadius: 20,
-    padding: 18,
-    marginBottom: 14,
+    padding: 16,
+    marginBottom: 12,
+    boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
   },
   playerInfo: {
+    display: "flex",
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 16,
+    marginBottom: 12,
+    gap: 12,
   },
   playerEmoji: {
-    fontSize: 34,
-    marginRight: 14,
+    fontSize: 30,
   },
   playerName: {
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: "bold",
     color: "#0f172a",
+    margin: 0,
   },
   playerVotes: {
     color: "#64748b",
-    marginTop: 4,
-    fontSize: 14,
+    marginTop: 2,
+    fontSize: 13,
+    margin: 0,
   },
   buttonsContainer: {
+    display: "flex",
     flexDirection: "row",
-    gap: 12,
+    gap: 10,
   },
   button: {
     flex: 1,
-    paddingVertical: 12,
+    paddingTop: 10,
+    paddingBottom: 10,
     borderRadius: 14,
-    alignItems: "center",
+    border: "none",
+    cursor: "pointer",
+    fontWeight: "bold",
+    fontSize: 15,
+    color: "white",
+    transition: "opacity 0.15s, transform 0.15s",
   },
   likeButton: {
     backgroundColor: "#22c55e",
@@ -236,12 +263,7 @@ const styles = StyleSheet.create({
   },
   buttonPressed: {
     opacity: 0.7,
-    transform: [{ scale: 0.96 }],
-  },
-  buttonText: {
-    color: "white",
-    fontWeight: "bold",
-    fontSize: 16,
+    transform: "scale(0.96)",
   },
   homeBar: {
     width: 80,
@@ -251,4 +273,4 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     marginTop: 12,
   },
-});
+};
